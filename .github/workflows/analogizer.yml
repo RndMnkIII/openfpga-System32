@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# RndMnkIII.System32_Analogizer: Quartus build of the six release profiles with Analogizer, timing report, SD package.
+name: analogizer
+
+on:
+  push:
+    branches: [analogizer]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: analogizer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # seeds and build directories of the released bitstreams
+          - { profile: std,  seed: 2, dir: build/D2REL }
+          - { profile: a3,   seed: 1, dir: build/D2REL }
+          - { profile: fx,   seed: 2, dir: build/XFIT }
+          - { profile: ana,  seed: 1, dir: build/XFIT }
+          - { profile: std2, seed: 1, dir: build/XFIT }
+          - { profile: m32,  seed: 1, dir: build/XFIT }
+    env:
+      QUARTUS_IMAGE: ghcr.io/nikleberg/quartus@sha256:75f1830713e99d911c977252cf1925a120de0076cbd88a24c1c43a3c2990c9b5
+      QUARTUS_VERSION: "25.1std.0 Build 1129 10/21/2025 SC Lite Edition"
+      DEVICE_IMAGE: ghcr.io/nikleberg/quartus@sha256:e92c929609b04727aeaa8ae28ef22cfd83f7aa25008aa12710e12d84b35f1441
+      DEVICE_PATH: /opt/quartus_lite/quartus/common/devinfo/cyclonev
+      DEVICE_LISTING: experiments/toolchain-validation/image-audit/listings/nik_25.1-cyclonev_0.tsv.gz
+      DEVICE_CHECK: experiments/toolchain-validation/devinfo_check.py
+      PROJ: ${{ matrix.dir }}/seed${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with: { submodules: true, fetch-depth: 0, persist-credentials: false }
+      - name: Free runner disk
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+      - name: Prepare project and add Analogizer
+        run: bash analogizer/ci/prepare.sh ${{ matrix.profile }} ${{ matrix.seed }} ${{ matrix.dir }}
+      - name: Quartus container
+        run: bash .github/ci/quartus.sh setup "$RUNNER_TEMP/qenv"
+      - name: Analysis & Synthesis
+        run: bash .github/ci/quartus.sh run "$RUNNER_TEMP/qenv" "$PWD" "$PWD/$PROJ" quartus_map ga2_d2
+      - name: Fit
+        run: bash .github/ci/quartus.sh run "$RUNNER_TEMP/qenv" "$PWD" "$PWD/$PROJ" quartus_fit ga2_d2
+      - name: Static timing analysis
+        run: bash .github/ci/quartus.sh run "$RUNNER_TEMP/qenv" "$PWD" "$PWD/$PROJ" quartus_sta ga2_d2
+      - name: Assemble
+        run: |
+          bash .github/ci/quartus.sh run "$RUNNER_TEMP/qenv" "$PWD" "$PWD/$PROJ" quartus_asm ga2_d2
+          mkdir -p out && cp "$PROJ/output_files/ga2_d2.rbf" "out/${{ matrix.profile }}.rbf"
+      - name: Timing and resource report
+        run: |
+          set -o pipefail
+          python3 -I analogizer/ci/report.py "$PROJ/output_files" ${{ matrix.profile }} | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload bitstream and reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: fit-${{ matrix.profile }}
+          path: |
+            out/*.rbf
+            ${{ env.PROJ }}/output_files/*.summary
+            ${{ env.PROJ }}/output_files/*.rpt
+            ${{ env.PROJ }}/output_files/report_*.md
+            ${{ env.PROJ }}/output_files/status_*.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  package:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with: { pattern: "fit-*", path: fits }
+      - name: Package (timing-clean bitstreams only)
+        run: |
+          set -euo pipefail
+          mkdir -p rbf dist
+          for s in $(find fits -name 'status_*.json'); do
+            p=$(jq -r .profile "$s")
+            [ "$(jq -r .timing_ok "$s")" = true ] && cp "$(find "fits/fit-$p" -name "$p.rbf")" rbf/ || echo "::warning::$p misses timing, not packaged"
+          done
+          curl -fsSL --retry 3 -o upstream.zip https://github.com/mmnbass/openfpga-System32/releases/download/v0.5.0/mmnbass.System32_0.5.0.zip
+          python3 -I analogizer/ci/package.py upstream.zip rbf dist | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: System32_Analogizer-sd
+          path: |
+            dist/*.zip
+            dist/PACKAGE.txt
+          retention-days: 30
+
