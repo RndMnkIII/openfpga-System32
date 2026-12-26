@@ -23,15 +23,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack", tag: area-pack }
-          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack noyc", tag: area-pack-noyc }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack", tag: area-pack }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc", tag: area-pack-noyc }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap", tag: area-pack-noyc-nomtap }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64", tag: area-pack-noyc-nomtap-non64 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl", tag: area-pack-noyc-nomtap-non64-nodbl }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nopsx", tag: area-pack-noyc-nopsx }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nopsx nodbl", tag: area-pack-noyc-nopsx-nodbl }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed2", tag: area-pack-noyc-seed2 }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed3", tag: area-pack-noyc-seed3 }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed4", tag: area-pack-noyc-seed4 }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc nomtap", tag: area-pack-noyc-nomtap }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc nomtap seed2", tag: area-pack-noyc-nomtap-seed2 }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack nomtap non64", tag: area-pack-nomtap-non64 }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl seed1", tag: area-pack-noyc-nomtap-non64-nodbl-seed1 }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl seed3", tag: area-pack-noyc-nomtap-non64-nodbl-seed3 }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl seed4", tag: area-pack-noyc-nomtap-non64-nodbl-seed4 }
     env:
       QUARTUS_IMAGE: ghcr.io/nikleberg/quartus@sha256:75f1830713e99d911c977252cf1925a120de0076cbd88a24c1c43a3c2990c9b5
       QUARTUS_VERSION: "25.1std.0 Build 1129 10/21/2025 SC Lite Edition"
