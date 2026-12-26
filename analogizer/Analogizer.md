@@ -11,7 +11,7 @@ The FPGA is almost full, so not every game gets every feature.
 
 | Bitstream | Games | Y/C | SVGA / 480p | PSX | N64 |
 |---|---|---|---|---|---|
-| std | Golden Axe RoDA, SegaSonic, Spider-Man | no | no | 2 | no |
+| std | Golden Axe RoDA, SegaSonic, Spider-Man | no | no | 4 | no |
 | std (N64 overlay zip) | the same | no | no | no | 4 |
 | std2 | Arabian Fight | no | yes | 4 | 4 |
 | a3 | Alien3 | yes | yes | 4 | 4 |

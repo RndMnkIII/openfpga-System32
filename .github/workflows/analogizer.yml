@@ -24,15 +24,13 @@ jobs:
       matrix:
         include:
           # seed = released seed; build options (and placement seed overrides) in opts. See analogizer/Analogizer.md
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl seed3", tag: std }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl", tag: std }
           - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nopsx nodbl", tag: std-n64 }
           - { profile: a3, seed: 1, dir: build/D2REL, opts: "", tag: a3 }
           - { profile: fx, seed: 2, dir: build/XFIT, opts: "", tag: fx }
           - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed2", tag: ana }
           - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed3", tag: std2 }
           - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack", tag: m32 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl", tag: exp-std-mtap }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl nopsx2 seed3", tag: exp-std-mtaponly }
     env:
       QUARTUS_IMAGE: ghcr.io/nikleberg/quartus@sha256:75f1830713e99d911c977252cf1925a120de0076cbd88a24c1c43a3c2990c9b5
       QUARTUS_VERSION: "25.1std.0 Build 1129 10/21/2025 SC Lite Edition"
@@ -94,7 +92,7 @@ jobs:
           set -euo pipefail
           mkdir -p rbf dist
           for d in fits/fit-*; do
-            t=${d#fits/fit-}; case $t in exp-*) continue;; esac
+            t=${d#fits/fit-}
             s=$(find "$d" -name 'status_*.json')
             if [ -n "$s" ] && [ "$(jq -r .timing_ok "$s")" = true ]; then cp "$(find "$d" -name "$t.rbf")" rbf/
             else echo "::warning::$t did not build or misses timing, not packaged"; fi

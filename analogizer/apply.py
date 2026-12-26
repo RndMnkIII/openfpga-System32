@@ -31,7 +31,6 @@ OPTS = {
     "noyc": ['VERILOG_MACRO "AN_NO_YC=1"'],
     "non64": ['VERILOG_MACRO "AN_NO_N64=1"'],
     "nopsx": ['VERILOG_MACRO "AN_NO_PSX=1"', 'VERILOG_MACRO "AN_NO_MTAP=1"'],
-    "nopsx2": ['VERILOG_MACRO "AN_NO_PSX=1"'],          # no two-pad reader, multitap kept
     "nomtap": ['VERILOG_MACRO "AN_NO_MTAP=1"'],
     "nodbl": ['VERILOG_MACRO "AN_NO_DBL=1"'],
     "pack": ['QII_AUTO_PACKED_REGISTERS "MINIMIZE AREA"', 'FITTER_AGGRESSIVE_ROUTABILITY_OPTIMIZATION ALWAYS'],
