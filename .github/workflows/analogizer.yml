@@ -23,15 +23,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed2", tag: area-pack-noyc-seed2 }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed3", tag: area-pack-noyc-seed3 }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed4", tag: area-pack-noyc-seed4 }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc nomtap", tag: area-pack-noyc-nomtap }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc nomtap seed2", tag: area-pack-noyc-nomtap-seed2 }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack nomtap non64", tag: area-pack-nomtap-non64 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl seed1", tag: area-pack-noyc-nomtap-non64-nodbl-seed1 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl seed3", tag: area-pack-noyc-nomtap-non64-nodbl-seed3 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl seed4", tag: area-pack-noyc-nomtap-non64-nodbl-seed4 }
+          # seed = released seed; build options (and placement seed overrides) in opts. See analogizer/Analogizer.md
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nomtap non64 nodbl seed3", tag: std }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nopsx nodbl", tag: std-n64 }
+          - { profile: a3, seed: 1, dir: build/D2REL, opts: "", tag: a3 }
+          - { profile: fx, seed: 2, dir: build/XFIT, opts: "", tag: fx }
+          - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed2", tag: ana }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed3", tag: std2 }
+          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack", tag: m32 }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl", tag: exp-std-mtap }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl nopsx2 seed3", tag: exp-std-mtaponly }
     env:
       QUARTUS_IMAGE: ghcr.io/nikleberg/quartus@sha256:75f1830713e99d911c977252cf1925a120de0076cbd88a24c1c43a3c2990c9b5
       QUARTUS_VERSION: "25.1std.0 Build 1129 10/21/2025 SC Lite Edition"
@@ -59,7 +60,7 @@ jobs:
       - name: Assemble
         run: |
           bash .github/ci/quartus.sh run "$RUNNER_TEMP/qenv" "$PWD" "$PWD/$PROJ" quartus_asm ga2_d2
-          mkdir -p out && cp "$PROJ/output_files/ga2_d2.rbf" "out/${{ matrix.profile }}.rbf"
+          mkdir -p out && cp "$PROJ/output_files/ga2_d2.rbf" "out/${{ matrix.tag }}.rbf"
       - name: Timing and resource report
         if: ${{ !cancelled() }}
         run: |
@@ -69,7 +70,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
-          name: fit-${{ matrix.profile }}-${{ matrix.tag }}
+          name: fit-${{ matrix.tag }}
           path: |
             out/*.rbf
             ${{ env.PROJ }}/output_files/*.summary
@@ -81,7 +82,7 @@ jobs:
 
   package:
     needs: build
-    if: ${{ false }}
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
@@ -92,9 +93,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p rbf dist
-          for s in $(find fits -name 'status_*.json'); do
-            p=$(jq -r .profile "$s")
-            [ "$(jq -r .timing_ok "$s")" = true ] && cp "$(find "fits/fit-$p" -name "$p.rbf")" rbf/ || echo "::warning::$p misses timing, not packaged"
+          for d in fits/fit-*; do
+            t=${d#fits/fit-}; case $t in exp-*) continue;; esac
+            s=$(find "$d" -name 'status_*.json')
+            if [ -n "$s" ] && [ "$(jq -r .timing_ok "$s")" = true ]; then cp "$(find "$d" -name "$t.rbf")" rbf/
+            else echo "::warning::$t did not build or misses timing, not packaged"; fi
           done
           curl -fsSL --retry 3 -o upstream.zip https://github.com/mmnbass/openfpga-System32/releases/download/v0.5.0/mmnbass.System32_0.5.0.zip
           python3 -I analogizer/ci/package.py upstream.zip rbf dist | tee -a "$GITHUB_STEP_SUMMARY"
@@ -104,5 +107,6 @@ jobs:
           path: |
             dist/*.zip
             dist/PACKAGE.txt
+          if-no-files-found: error
           retention-days: 30
 

@@ -3,7 +3,8 @@
 """Build the RndMnkIII.System32_Analogizer SD zip.
   package.py <upstream release zip> <dir with <profile>.rbf> <out dir>
 Takes Game files, configuration files and JSONs from the upstream release; replaces the bitstreams. A profile without an .rbf
-is left out together with the Game files that select it."""
+is left out together with the Game files that select it. std-n64.rbf, if present, becomes a second, overlay zip that only
+replaces std's bitstream."""
 import datetime
 import hashlib
 import json
@@ -91,6 +92,12 @@ def main(zpath, rbfs, out):
                 z.write(p, p.relative_to(stage))
     note = f"Package {name}\nBitstreams: {', '.join(built)}\nMissing: {', '.join(set(NAMES) - set(built)) or 'none'}\n"
     note += "".join(f"  left out: {g}\n" for g in dropped)
+    n64 = Path(rbfs) / "std-n64.rbf"
+    if n64.is_file() and "std" in built:
+        over = f"{CORE}_{m['version']}_std-N64-overlay.zip"
+        with zipfile.ZipFile(Path(out) / over, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr(f"Cores/{CORE}/{NAMES['std']}", n64.read_bytes().translate(REV))
+        note += f"Overlay {over}: std with N64 pads instead of PSX (extract over the package)\n"
     (Path(out) / "PACKAGE.txt").write_text(note)
     print(note)
 

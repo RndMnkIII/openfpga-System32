@@ -122,7 +122,7 @@ module analogizer_video_out #(
                 dac_r = yc[23:18]; dac_g = yc[15:10]; dac_b = yc[7:2];
                 dac_hs = yc_cs; dac_vs = 1'b1; dac_blank_n = 1'b1;
             end
-            4'd5, 4'd6, 4'd7, 4'd8, 4'd9: begin // SVGA: separate syncs, active low
+            4'd5, 4'd6, 4'd7, 4'd8, 4'd9: if (EN_DOUBLER) begin // SVGA: separate syncs, active low (else RGBS)
                 dac_hs = ~d_hs; dac_vs = ~d_vs; dac_blank_n = 1'b1;
             end
             default: ;                         // RGBS

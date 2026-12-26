@@ -5,6 +5,25 @@ the same; saves go to `Saves/segas32/RndMnkIII.System32_Analogizer/`.
 
 **Status: not yet tested on hardware.**
 
+## What each bitstream carries
+
+The FPGA is almost full, so not every game gets every feature.
+
+| Bitstream | Games | Y/C | SVGA / 480p | PSX | N64 |
+|---|---|---|---|---|---|
+| std | Golden Axe RoDA, SegaSonic, Spider-Man | no | no | 2 | no |
+| std (N64 overlay zip) | the same | no | no | no | 4 |
+| std2 | Arabian Fight | no | yes | 4 | 4 |
+| a3 | Alien3 | yes | yes | 4 | 4 |
+| fx | Burning Rival, Dark Edge, DBZ, Holosseum, Super Visual, J.League | yes | yes | 4 | 4 |
+| ana | Jurassic Park, Rad Mobile, Rad Rally, Slip Stream | yes | yes | 4 | 4 |
+| m32 | OutRunners | yes | yes | 4 | 4 |
+
+RGBS, RGsB and 15 kHz YPbPr are in all of them. An output that a bitstream does not carry falls back to RGBS.
+
+Some bitstreams are fitted with area optimisation (std, std2, m32) and their SDRAM clock output misses its I/O constraint
+by up to 0.3 ns (released core: 0.002 ns). Internal timing is met. Watch for graphics or sound glitches on hardware.
+
 ## Configuration
 
 Create `Assets/analogizer/common/analogizer.bin` with
