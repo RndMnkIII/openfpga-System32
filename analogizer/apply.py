@@ -26,6 +26,26 @@ def sub(text, pattern, repl, count, what, flags=0):
     return text
 
 
+# Optional build variants, from the AN_OPTS environment variable (space separated; also seed<N>)
+OPTS = {
+    "noyc": ['VERILOG_MACRO "AN_NO_YC=1"'],
+    "non64": ['VERILOG_MACRO "AN_NO_N64=1"'],
+    "nopsx": ['VERILOG_MACRO "AN_NO_PSX=1"'],
+    "bal": ['OPTIMIZATION_MODE BALANCED', 'OPTIMIZATION_TECHNIQUE BALANCED'],
+    "area": ['OPTIMIZATION_MODE "AGGRESSIVE AREA"', 'OPTIMIZATION_TECHNIQUE AREA',
+             'PHYSICAL_SYNTHESIS_REGISTER_DUPLICATION OFF'],
+}
+
+
+def settings():
+    out = []
+    for o in os.environ.get("AN_OPTS", "").split():
+        seed = re.fullmatch(r"seed(\d+)", o)
+        need(seed or o in OPTS, f"unknown option {o!r} in AN_OPTS")
+        out += [f"SEED {seed[1]}"] if seed else OPTS[o]
+    return "".join(f"set_global_assignment -name {s}\n" for s in out)
+
+
 EARLY = """
 // ---- Analogizer (analogizer/apply.py) ----
 wire        an_rd_hit, an_blank;
@@ -94,7 +114,7 @@ def main():
     (proj / "analogizer_core_top.sv").write_text(patch(top.read_text()))
     (proj / "d2_core.qip").write_text(qip.replace(line[0], '"analogizer_core_top.sv"'))
     with open(proj / "ga2_d2.qsf", "a") as f:
-        f.write(f"\n# Analogizer\nset_global_assignment -name QIP_FILE {os.path.relpath(HERE / 'analogizer.qip', proj)}\n")
+        f.write(f"\n# Analogizer\nset_global_assignment -name QIP_FILE {os.path.relpath(HERE / 'analogizer.qip', proj)}\n" + settings())
     print(f"apply.py: {top.name} -> analogizer_core_top.sv")
 
 

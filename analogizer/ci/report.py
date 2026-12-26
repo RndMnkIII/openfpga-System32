@@ -8,8 +8,37 @@ import sys
 from pathlib import Path
 
 out, prof = Path(sys.argv[1]), sys.argv[2]
-fit = (out / "ga2_d2.fit.summary").read_text()
-sta = (out / "ga2_d2.sta.summary").read_text()
+
+
+def read(name):
+    p = out / name
+    return p.read_text(errors="replace") if p.is_file() else ""
+
+
+# Analogizer's share, by entity: from the fit report if the design fitted, else from synthesis
+for rpt, title in (("ga2_d2.fit.rpt", "Fitter Resource Utilization by Entity"),
+                   ("ga2_d2.map.rpt", "Analysis & Synthesis Resource Utilization by Entity")):
+    lines = read(rpt).splitlines()
+    at = [i for i, x in enumerate(lines) if x.startswith("; " + title)]
+    if at:
+        table = lines[at[-1]:]
+        head = next(x for x in table if "Compilation Hierarchy Node" in x)
+        cols = [c.strip() for c in head.split(";")[1:-1]]
+        want = [i for i, c in enumerate(cols) if re.match(r"ALMs needed|Combinational ALUTs|Dedicated Logic|DSP Blocks", c)]
+        print(f"### {prof}: Analogizer resources ({title.split()[0]})\n")
+        print("| Entity | " + " | ".join(cols[i] for i in want) + " |")
+        print("|---" * (len(want) + 1) + "|")
+        for x in table:
+            c = [v.strip() for v in x.split(";")[1:-1]]
+            if len(c) == len(cols) and "analogizer" in c[0].lower():
+                depth = len(x.split(";")[1]) - len(x.split(";")[1].lstrip())
+                print("| " + "&nbsp;" * depth + c[0].split(":")[0].lstrip("|") + " | " + " | ".join(c[i] for i in want) + " |")
+        print()
+        break
+fit, sta = read("ga2_d2.fit.summary"), read("ga2_d2.sta.summary")
+if not sta:
+    print(f"## {prof}: no timing report (the build stopped earlier)")
+    sys.exit(1)
 
 
 def use(key):

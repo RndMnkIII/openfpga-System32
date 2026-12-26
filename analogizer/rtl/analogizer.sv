@@ -98,7 +98,13 @@ module analogizer (
         .EN_NATIVE(1'b1),
         .EN_DOUBLER(1'b1),
         .EN_YPBPR(1'b1),
+        
+`ifdef AN_NO_YC
+        .EN_YC(1'b0),
+`else
         .EN_YC(1'b1),
+`endif
+       
         .EN_FB(1'b0),
         .EN_ROTATE(1'b0),
         .EN_MODES(3'b000),
@@ -114,12 +120,30 @@ module analogizer (
         .EN_SNES(1'b0),
         .EN_PCE(1'b0),
         .EN_SMS(1'b0),
+        
+`ifdef AN_NO_PSX
+        .EN_PSX(1'b0),
+`else
         .EN_PSX(1'b1),
+`endif
+       
         .EN_GUNCON(1'b0),
+        
+`ifdef AN_NO_N64
+        .EN_N64(1'b0),
+`else
         .EN_N64(1'b1),
+`endif
+       
         .EN_PS2(1'b0),
         .EN_PCE_MTAP(1'b0),
+        
+`ifdef AN_NO_PSX
+        .EN_PSX_MTAP(1'b0),
+`else
         .EN_PSX_MTAP(1'b1),
+`endif
+       
         .N64_PADS(4),
         .N64_STICK_DPAD(1'b0),
         .CODE_SMS(5'h16),

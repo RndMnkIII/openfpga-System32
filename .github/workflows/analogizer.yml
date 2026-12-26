@@ -23,13 +23,22 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # seeds and build directories of the released bitstreams
-          - { profile: std,  seed: 2, dir: build/D2REL }
-          - { profile: a3,   seed: 1, dir: build/D2REL }
-          - { profile: fx,   seed: 2, dir: build/XFIT }
-          - { profile: ana,  seed: 1, dir: build/XFIT }
-          - { profile: std2, seed: 1, dir: build/XFIT }
-          - { profile: m32,  seed: 1, dir: build/XFIT }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "bal", tag: bal }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area", tag: area }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "noyc bal", tag: noyc-bal }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "noyc non64 bal", tag: noyc-non64-bal }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "noyc nopsx bal", tag: noyc-nopsx-bal }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "bal", tag: bal }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area", tag: area }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "noyc", tag: noyc }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "noyc bal", tag: noyc-bal }
+          - { profile: m32, seed: 1, dir: build/XFIT, opts: "bal", tag: bal }
+          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area", tag: area }
+          - { profile: m32, seed: 1, dir: build/XFIT, opts: "noyc", tag: noyc }
+          - { profile: m32, seed: 1, dir: build/XFIT, opts: "noyc bal", tag: noyc-bal }
+          - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed2", tag: seed2 }
+          - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed3", tag: seed3 }
+          - { profile: ana, seed: 1, dir: build/XFIT, opts: "bal", tag: bal }
     env:
       QUARTUS_IMAGE: ghcr.io/nikleberg/quartus@sha256:75f1830713e99d911c977252cf1925a120de0076cbd88a24c1c43a3c2990c9b5
       QUARTUS_VERSION: "25.1std.0 Build 1129 10/21/2025 SC Lite Edition"
@@ -37,6 +46,7 @@ jobs:
       DEVICE_PATH: /opt/quartus_lite/quartus/common/devinfo/cyclonev
       DEVICE_LISTING: experiments/toolchain-validation/image-audit/listings/nik_25.1-cyclonev_0.tsv.gz
       DEVICE_CHECK: experiments/toolchain-validation/devinfo_check.py
+      AN_OPTS: ${{ matrix.opts }}
       PROJ: ${{ matrix.dir }}/seed${{ matrix.seed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
@@ -58,6 +68,7 @@ jobs:
           bash .github/ci/quartus.sh run "$RUNNER_TEMP/qenv" "$PWD" "$PWD/$PROJ" quartus_asm ga2_d2
           mkdir -p out && cp "$PROJ/output_files/ga2_d2.rbf" "out/${{ matrix.profile }}.rbf"
       - name: Timing and resource report
+        if: ${{ !cancelled() }}
         run: |
           set -o pipefail
           python3 -I analogizer/ci/report.py "$PROJ/output_files" ${{ matrix.profile }} | tee -a "$GITHUB_STEP_SUMMARY"
@@ -65,7 +76,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         with:
-          name: fit-${{ matrix.profile }}
+          name: fit-${{ matrix.profile }}-${{ matrix.tag }}
           path: |
             out/*.rbf
             ${{ env.PROJ }}/output_files/*.summary
@@ -77,7 +88,7 @@ jobs:
 
   package:
     needs: build
-    if: ${{ !cancelled() }}
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
