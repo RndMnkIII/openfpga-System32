@@ -96,7 +96,13 @@ module analogizer (
         .CONFIG_ADDR(8'hF7),
         .HONOR_ENABLE(1'b0),
         .EN_NATIVE(1'b1),
+        
+`ifdef AN_NO_DBL
+        .EN_DOUBLER(1'b0),
+`else
         .EN_DOUBLER(1'b1),
+`endif
+       
         .EN_YPBPR(1'b1),
         
 `ifdef AN_NO_YC
@@ -138,7 +144,7 @@ module analogizer (
         .EN_PS2(1'b0),
         .EN_PCE_MTAP(1'b0),
         
-`ifdef AN_NO_PSX
+`ifdef AN_NO_MTAP
         .EN_PSX_MTAP(1'b0),
 `else
         .EN_PSX_MTAP(1'b1),
