@@ -72,6 +72,25 @@ y YPbPr 480p. Una salida que el bitstream no incluye cae a RGBS. "PSX 4" signifi
 | Slip Stream | ana | 1 | sí | sí | 4 | 4 |
 | OutRunners | m32 | 2 | sí | sí | 4 | 4 |
 
+### Cómo activar 4 jugadores (menú de operador, ejemplo: Golden Axe)
+
+El juego viene configurado como mueble de arcade y hay que decirle que es de cuatro jugadores. Hay que cambiar **los dos**
+ajustes: *Initial Players* y *Cabinet Type*.
+
+1. En el menú del core (menú de la Pocket), activa **Operator buttons**.
+2. En el mando 1 pulsa **Test**: R1 (PSX) o R (N64 y Pocket). Se abre *TEST MODE*.
+3. Muévete con **Service** (L1 en PSX, L en N64 y Pocket) hasta **GAME ASSIGNMENTS** y entra con **Test**.
+4. Pon **INITIAL PLAYERS** en **4**: llega con Service y cambia el valor con Test.
+5. Pon **CABINET TYPE** en **4P**, de la misma forma.
+6. Elige **EXIT** y pulsa Test; en *TEST MODE*, elige **EXIT** otra vez.
+7. Desactiva **Operator buttons** para jugar.
+
+El ajuste queda en la partida guardada de ese *Game file*, así que hay que hacerlo una vez por cada versión del juego. Cierra
+el core desde el menú de la Pocket para que se guarde.
+
+Además hacen falta cuatro mandos: con SNAC, cuatro mandos N64 o PSX con multitap, y la asignación *SNAC 1-4 -> P1-P4* en
+`analogizer.bin`.
+
 ### Cómo actúan la cruceta y el stick
 
 | Código SNAC | Cruceta | Stick izquierdo |
