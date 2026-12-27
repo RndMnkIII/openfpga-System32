@@ -1,15 +1,17 @@
 # Sega System 32 for Analogue Pocket — with Analogizer support
 
+**English** · [Español](README.es.md)
+
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support%20this%20project-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/mmnbass)
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="analogizer/images/n64-multiplayer.jpg" alt="Arabian Fight en un CRT con mandos N64 por SNAC"><br><sub>Arabian Fight en un CRT con mandos N64 por SNAC</sub></td>
-<td width="50%" align="center"><img src="analogizer/images/psx-multitap.jpg" alt="Golden Axe en un CRT con multitap PSX"><br><sub>Golden Axe en un CRT con multitap PSX</sub></td>
+<td width="50%" align="center"><img src="analogizer/images/n64-multiplayer.jpg" alt="Arabian Fight on a CRT with N64 pads over SNAC"><br><sub>Arabian Fight on a CRT with N64 pads over SNAC</sub></td>
+<td width="50%" align="center"><img src="analogizer/images/psx-multitap.jpg" alt="Golden Axe on a CRT with a PSX multitap"><br><sub>Golden Axe on a CRT with a PSX multitap</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center"><img src="analogizer/images/rad-mobile-pvm.jpg" alt="Rad Mobile en un monitor Sony Trinitron"><br><sub>Rad Mobile en un monitor Sony Trinitron</sub></td>
-<td width="50%" align="center"><img src="analogizer/images/segasonic-pvm.jpg" alt="SegaSonic the Hedgehog en un monitor Sony Trinitron"><br><sub>SegaSonic the Hedgehog en un monitor Sony Trinitron</sub></td>
+<td width="50%" align="center"><img src="analogizer/images/rad-mobile-pvm.jpg" alt="Rad Mobile on a Sony Trinitron monitor"><br><sub>Rad Mobile on a Sony Trinitron monitor</sub></td>
+<td width="50%" align="center"><img src="analogizer/images/segasonic-pvm.jpg" alt="SegaSonic the Hedgehog on a Sony Trinitron monitor"><br><sub>SegaSonic the Hedgehog on a Sony Trinitron monitor</sub></td>
 </tr>
 </table>
 
@@ -41,135 +43,134 @@ An openFPGA core for the Analogue Pocket that runs the following Sega System 32 
 You choose the game at launch with its Game file, named by its full title and version, for example
 `Golden Axe - The Revenge of Death Adder (US, Rev A).json`.
 
-**Current release: v0.5.0.**
+**Current release: v0.5.0** (original core) · **0.6.0** (Analogizer build).
 
-## Analogizer: vídeo, SNAC y controles por juego
+## Analogizer: video, SNAC and per-game controls
 
-Este fork genera `RndMnkIII.System32_Analogizer`. **En hardware se han probado el multitap PSX y Golden Axe con mandos N64; el resto puede estar sin probar.** Detalles de instalación en
-[analogizer/Analogizer.md](analogizer/Analogizer.md). Novedades por versión: [CHANGELOG.md](CHANGELOG.md).
+This fork builds `RndMnkIII.System32_Analogizer`. Download it from the [releases page](https://github.com/RndMnkIII/openfpga-System32/releases) and extract the zip to the SD card root. **Tested on hardware: the PSX multitap, and Golden Axe with N64 pads; other features may be untested.** Installation details are in
+[analogizer/Analogizer.md](analogizer/Analogizer.md). Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
-### Qué admite cada juego
+### What each game supports
 
-Todos admiten RGBS, RGsB y YPbPr a 15 kHz. No hay 480i. "31 kHz" es el doblador de líneas: SVGA con scanlines 0/25/50/75 %
-y YPbPr 480p. Una salida que el bitstream no incluye cae a RGBS. "PSX 4" significa 1-2 mandos directos o 4 con multitap.
+All games support RGBS, RGsB and 15 kHz YPbPr. There is no 480i. "31 kHz" is the line doubler: SVGA with 0/25/50/75 %
+scanlines and 480p YPbPr. An output that a bitstream does not carry falls back to RGBS. "PSX 4" means 1-2 pads directly or 4 with a multitap.
 
-| Juego | Bitstream | Jugadores | Y/C NTSC/PAL | 31 kHz | SNAC PSX | SNAC N64 |
+| Game | Bitstream | Players | Y/C NTSC/PAL | 31 kHz | SNAC PSX | SNAC N64 |
 |---|---|---|---|---|---|---|
-| Golden Axe: The Revenge of Death Adder | std | 4 | no | no | 4 | 4 (automático según `analogizer.bin`) |
-| SegaSonic the Hedgehog | std | 3 | no | no | 4 | 4 (automático según `analogizer.bin`) |
-| Spider-Man: The Videogame | std | 4 | no | no | 4 | 4 (automático según `analogizer.bin`) |
-| Arabian Fight | std2 | 4 | no | sí | 4 | 4 |
-| Alien3: The Gun | a3 | 2 | sí | sí | 4 | 4 |
-| Burning Rival | fx | 2 | sí | sí | 4 | 4 |
-| Dark Edge | fx | 2 | sí | sí | 4 | 4 |
-| Dragon Ball Z V.R. V.S. | fx | 2 | sí | sí | 4 | 4 |
-| Holosseum | fx | 2 | sí | sí | 4 | 4 |
-| Super Visual Football / Soccer | fx | 2 | sí | sí | 4 | 4 |
-| The J.League 1994 | fx | 2 | sí | sí | 4 | 4 |
-| Jurassic Park | ana | 2 | sí | sí | 4 | 4 |
-| Rad Mobile | ana | 1 | sí | sí | 4 | 4 |
-| Rad Rally | ana | 1 | sí | sí | 4 | 4 |
-| Slip Stream | ana | 1 | sí | sí | 4 | 4 |
-| OutRunners | m32 | 2 | sí | sí | 4 | 4 |
+| Golden Axe: The Revenge of Death Adder | std | 4 | no | no | 4 | 4 (chosen from `analogizer.bin`) |
+| SegaSonic the Hedgehog | std | 3 | no | no | 4 | 4 (chosen from `analogizer.bin`) |
+| Spider-Man: The Videogame | std | 4 | no | no | 4 | 4 (chosen from `analogizer.bin`) |
+| Arabian Fight | std2 | 4 | no | yes | 4 | 4 |
+| Alien3: The Gun | a3 | 2 | yes | yes | 4 | 4 |
+| Burning Rival | fx | 2 | yes | yes | 4 | 4 |
+| Dark Edge | fx | 2 | yes | yes | 4 | 4 |
+| Dragon Ball Z V.R. V.S. | fx | 2 | yes | yes | 4 | 4 |
+| Holosseum | fx | 2 | yes | yes | 4 | 4 |
+| Super Visual Football / Soccer | fx | 2 | yes | yes | 4 | 4 |
+| The J.League 1994 | fx | 2 | yes | yes | 4 | 4 |
+| Jurassic Park | ana | 2 | yes | yes | 4 | 4 |
+| Rad Mobile | ana | 1 | yes | yes | 4 | 4 |
+| Rad Rally | ana | 1 | yes | yes | 4 | 4 |
+| Slip Stream | ana | 1 | yes | yes | 4 | 4 |
+| OutRunners | m32 | 2 | yes | yes | 4 | 4 |
 
-### Cómo activar 4 jugadores (menú de operador, ejemplo: Golden Axe)
+### How to enable 4 players (operator menu, example: Golden Axe)
 
-El juego viene configurado como mueble de arcade y hay que decirle que es de cuatro jugadores. Hay que cambiar **los dos**
-ajustes: *Initial Players* y *Cabinet Type*.
+The game is set up like an arcade cabinet and has to be told that it is a four-player one. Change **both**
+settings: *Initial Players* and *Cabinet Type*.
 
-1. En el menú del core (menú de la Pocket), activa **Operator buttons**.
-2. En el mando 1 pulsa **Test**: R1 (PSX) o R (N64 y Pocket). Se abre *TEST MODE*.
-3. Muévete con **Service** (L1 en PSX, L en N64 y Pocket) hasta **GAME ASSIGNMENTS** y entra con **Test**.
+1. In the core menu (Pocket menu), turn **Operator buttons** on.
+2. On controller 1 press **Test**: R1 (PSX) or R (N64 and Pocket). *TEST MODE* opens.
+3. Move with **Service** (L1 on PSX, L on N64 and Pocket) to **GAME ASSIGNMENTS** and enter it with **Test**.
 
-   <img src="analogizer/images/ga-test-mode.jpg" alt="Menú TEST MODE de Golden Axe en un CRT" width="480">
+   <img src="analogizer/images/ga-test-mode.jpg" alt="Golden Axe TEST MODE menu on a CRT" width="480">
 
-4. Pon **INITIAL PLAYERS** en **4**: llega con Service y cambia el valor con Test.
-5. Pon **CABINET TYPE** en **4P**, de la misma forma.
+4. Set **INITIAL PLAYERS** to **4**: reach it with Service and change the value with Test.
+5. Set **CABINET TYPE** to **4P** in the same way.
 
-   <img src="analogizer/images/ga-game-assignments.jpg" alt="GAME ASSIGNMENTS con Initial Players 4 y Cabinet Type 4P" width="480">
+   <img src="analogizer/images/ga-game-assignments.jpg" alt="GAME ASSIGNMENTS with Initial Players 4 and Cabinet Type 4P" width="480">
 
-6. Elige **EXIT** y pulsa Test; en *TEST MODE*, elige **EXIT** otra vez.
-7. Desactiva **Operator buttons** para jugar.
+6. Choose **EXIT** and press Test; in *TEST MODE*, choose **EXIT** again.
+7. Turn **Operator buttons** off to play.
 
-El ajuste queda en la partida guardada de ese *Game file*, así que hay que hacerlo una vez por cada versión del juego. Cierra
-el core desde el menú de la Pocket para que se guarde.
+The setting is kept in the save of that *Game file*, so do it once for each version of the game. Quit the core from the
+Pocket menu so that it is saved.
 
-Además hacen falta cuatro mandos: con SNAC, cuatro mandos N64 o PSX con multitap, y la asignación *SNAC 1-4 -> P1-P4* en
+You also need four controllers: with SNAC, four N64 pads or PSX pads on a multitap, and the *SNAC 1-4 -> P1-P4* assignment in
 `analogizer.bin`.
 
-### Cómo actúan la cruceta y el stick
+### D-pad and stick
 
-| Código SNAC | Cruceta | Stick izquierdo |
+| SNAC code | D-pad | Left stick |
 |---|---|---|
-| PSX digital (0x10, 0x11, 0x17) | dirección | hace de cruceta (DualShock en modo analógico) |
-| PSX analógico (0x12, 0x13, 0x18) | dirección | eje analógico; en juegos sin control analógico **no hace nada** |
-| N64 (0x15) | dirección | eje analógico; en juegos sin control analógico **no hace nada** |
+| PSX digital (0x10, 0x11, 0x17) | direction | works as a D-pad (DualShock in analog mode) |
+| PSX analog (0x12, 0x13, 0x18) | direction | analog axis; **does nothing** in games without analog controls |
+| N64 (0x15) | direction | analog axis; **does nothing** in games without analog controls |
 
-El core solo lee el stick izquierdo; el derecho no se usa. El DualShock tiene que estar en modo analógico (botón ANALOG)
-para que el stick responda. Ningún mando SNAC mueve los pedales analógicos ni actúa como pistola de luz.
+The core reads only the left stick; the right one is not used. The DualShock must be in analog mode (ANALOG button)
+for the stick to respond. No SNAC pad drives the analog pedals or works as a light gun.
 
-### Mapeo de botones
+### Button mapping
 
-En todos: moneda = **Select** (PSX) o **Z** (N64); empezar = **Start**.
+In all games: coin = **Select** (PSX) or **Z** (N64); start = **Start**.
 
-| Juego | Función | PSX | N64 |
+| Game | Function | PSX | N64 |
 |---|---|---|---|
-| Golden Axe | atacar / saltar / magia | ○ / ✕ / △ o □ | A / B / C-Izq o C-Arriba |
-| Spider-Man | atacar / saltar | ○ / ✕ | A / B |
-| SegaSonic | botón único | ○ | A |
-| Arabian Fight | botón A / botón B | ○ / ✕ (△ y □ activan la tercera línea) | A / B |
-| Alien3 | gatillo / segundo botón | ○ o Start / ✕ | A o Start / B |
-| Jurassic Park | gatillo | ○ (Start no dispara) | A |
-| Holosseum | botones 1-2 | ○ ✕ | A B |
-| DBZ, Super Visual, J.League | botones 1-3 | □ ✕ ○ | A / C-Abajo / C-Der |
-| Dark Edge | botones 1-5 | ○ ✕ △ □ L1 | A B C-Izq C-Arriba L |
-| Burning Rival | puñetazos 1-3 / patadas 1-3 | □ ✕ ○ / L1 △ R1 | A, C-Abajo, C-Der / B, C-Izq, C-Arriba |
-| Rad Mobile | gas / freno / luces / limpiaparabrisas | ○ / ✕ / △ / □ | A / B / C-Izq / C-Arriba |
-| Rad Rally, Slip Stream | gas / freno / marcha (alterna) | ○ / ✕ / △ | A / B / C-Izq |
-| OutRunners | gas / freno | ○ / **cruceta abajo** | A / **cruceta abajo** |
-| OutRunners | marcha + / marcha − / música / << / >> | ✕ / △ / □ / L1 / R1 | B / C-Izq / C-Arriba / L / R |
+| Golden Axe | attack / jump / magic | ○ / ✕ / △ or □ | A / B / C-Left or C-Up |
+| Spider-Man | attack / jump | ○ / ✕ | A / B |
+| SegaSonic | single button | ○ | A |
+| Arabian Fight | button A / button B | ○ / ✕ (△ and □ drive the third line) | A / B |
+| Alien3 | trigger / second button | ○ or Start / ✕ | A or Start / B |
+| Jurassic Park | trigger | ○ (Start does not shoot) | A |
+| Holosseum | buttons 1-2 | ○ ✕ | A B |
+| DBZ, Super Visual, J.League | buttons 1-3 | □ ✕ ○ | A / C-Down / C-Right |
+| Dark Edge | buttons 1-5 | ○ ✕ △ □ L1 | A B C-Left C-Up L |
+| Burning Rival | punches 1-3 / kicks 1-3 | □ ✕ ○ / L1 △ R1 | A, C-Down, C-Right / B, C-Left, C-Up |
+| Rad Mobile | gas / brake / lights / wiper | ○ / ✕ / △ / □ | A / B / C-Left / C-Up |
+| Rad Rally, Slip Stream | gas / brake / gear (toggle) | ○ / ✕ / △ | A / B / C-Left |
+| OutRunners | gas / brake | ○ / **D-pad down** | A / **D-pad down** |
+| OutRunners | shift up / shift down / music / << / >> | ✕ / △ / □ / L1 / R1 | B / C-Left / C-Up / L / R |
 
-Con **Operator buttons** activado en el menú, L1/R1 (PSX) o L/R (N64) del mando 1 son Service/Test en todos menos OutRunners
-(que usa las entradas *Operator: SERVICE / TEST* del menú). En Dark Edge el jugador 1 pierde entonces los botones 5 y 6.
+With **Operator buttons** on in the menu, L1/R1 (PSX) or L/R (N64) of controller 1 are Service/Test in all games except OutRunners
+(which uses the *Operator: SERVICE / TEST* menu items). Player 1 then loses buttons 5 and 6 in Dark Edge.
 
-En Burning Rival, Dragon Ball Z, Super Visual y J.League, con mandos SNAC PSX o N64, **Service/Test son L2/R2 (PSX) o
-L/R (N64)** y no quitan ningún botón de juego. Los botones de la Pocket y del Dock no cambian.
+In Burning Rival, Dragon Ball Z, Super Visual and J.League, with SNAC PSX or N64 pads, **Service/Test are L2/R2 (PSX) or
+L/R (N64)** and take no game button away. Pocket and Dock buttons are unchanged.
 
-### Ejes analógicos
+### Analog axes
 
-Necesitan un código PSX analógico (0x12, 0x13, 0x18) o N64. La cruceta funciona siempre como alternativa.
+They need a PSX analog code (0x12, 0x13, 0x18) or N64. The D-pad always works as an alternative.
 
-| Juego | Stick izquierdo X | Stick izquierdo Y | Cruceta |
+| Game | Left stick X | Left stick Y | D-pad |
 |---|---|---|---|
-| Alien3, Jurassic Park | mira horizontal (absoluta) | mira vertical (absoluta) | mueve la mira a velocidad fija |
-| Rad Mobile, Rad Rally, Slip Stream, OutRunners | volante | sin uso | izquierda/derecha: el volante gira progresivamente y vuelve solo |
-| SegaSonic | trackball horizontal (velocidad proporcional) | trackball vertical | trackball a velocidad máxima |
+| Alien3, Jurassic Park | horizontal aim (absolute) | vertical aim (absolute) | moves the sight at a fixed speed |
+| Rad Mobile, Rad Rally, Slip Stream, OutRunners | steering wheel | unused | left/right: the wheel turns progressively and returns by itself |
+| SegaSonic | horizontal trackball (proportional speed) | vertical trackball | trackball at full speed |
 
-- Miras: la posición del stick es la posición de la mira; al soltarlo vuelve al centro. Zona muerta aproximada ±23 de 127.
-- Volante y trackball: zona muerta de 16 sobre 127. El recorrido del stick N64 se amplía ×1,625.
-- Gas y freno son todo o nada. Deja **Pedals** en *Buttons*: la opción analógica lee los gatillos de un mando del Dock.
+- Sights: the stick position is the sight position; releasing it returns to the centre. Dead zone about ±23 of 127.
+- Wheel and trackball: dead zone of 16 out of 127. The N64 stick travel is scaled by 1.625.
+- Gas and brake are all or nothing. Leave **Pedals** on *Buttons*: the analog option reads the triggers of a Dock controller.
 
-### SNAC multitap PSX (4 jugadores)
+### PSX SNAC multitap (4 players)
 
-Módulo [snac_psx_multitap.sv](analogizer/rtl/snac_psx_multitap.sv), para un multitap SCPH-1070 en el puerto 1, con el
-"método 1" de psx-spx:
+Module [snac_psx_multitap.sv](analogizer/rtl/snac_psx_multitap.sv), for an SCPH-1070 multitap on port 1, using psx-spx
+"method 1":
 
-1. Transferencia corta `01 42 01 00 00`: el `01h` del tercer byte pide que la **siguiente** respuesta sea larga.
-2. Transferencia larga de 35 bytes: `FF 80 5A` y cuatro bloques de 8 bytes (ID, `5A`, 2 de botones, 4 de ejes).
-3. Alterna 1 y 2, con 4 ms entre transferencias, a 250 kHz.
+1. Short transfer `01 42 01 00 00`: the `01h` in the third byte asks for the **next** reply to be long.
+2. Long transfer of 35 bytes: `FF 80 5A` and four 8-byte blocks (ID, `5A`, 2 of buttons, 4 of axes).
+3. It alternates 1 and 2, with 4 ms between transfers, at 250 kHz.
 
-Acepta ID `41h` (digital), `73h` (analógico) y `53h` (stick de vuelo); un hueco vacío queda a cero. No envía comandos de
-configuración (no fuerza el modo analógico ni vibra), y necesita un mando en la ranura A. Probado en hardware con cuatro mandos.
-Para cuatro jugadores, la asignación de `analogizer.bin` debe ser *SNAC 1-4 -> P1-P4*.
+It accepts IDs `41h` (digital), `73h` (analog) and `53h` (flight stick); an empty slot reads as zero. It sends no
+configuration commands (it does not force analog mode or rumble) and needs a pad in slot A. Tested on hardware with four pads.
+For four players, the `analogizer.bin` assignment must be *SNAC 1-4 -> P1-P4*.
 
-### Por qué hay opciones de menú que sobreescriben `analogizer.bin`
+### Why some menu options override `analogizer.bin`
 
-- **SNAC override** (*analogizer.bin* / *PSX multitap* / *PSX multitap analog*): los códigos `0x17` y `0x18` son propios de
-  este framework y el Configurator oficial no los genera. La opción solo cambia el tipo de mando; la asignación sigue
-  saliendo de `analogizer.bin`. Es necesaria para usar el multitap mientras la herramienta no escriba esos códigos; si los
-  añade, se puede quitar. Para 1-2 mandos PSX o para N64 déjala en *analogizer.bin*. En el bitstream N64 de `std` se ignora
-  (elegir multitap deja sin mando).
-- **Analog YPbPr** (240p / 480p): no afecta al SNAC. Existe porque `analogizer.bin` no tiene un código para YPbPr a 31 kHz.
+- **SNAC override** (*analogizer.bin* / *PSX multitap* / *PSX multitap analog*): codes `0x17` and `0x18` are specific to this
+  framework and the official Configurator does not generate them. The option changes only the controller type; the assignment
+  still comes from `analogizer.bin`. It is needed to use the multitap while the tool does not write those codes; if it adds
+  them, the option can go. For 1-2 PSX pads or for N64 leave it on *analogizer.bin*. The N64 bitstream of `std` ignores it.
+- **Analog YPbPr** (240p / 480p): does not affect SNAC. It exists because `analogizer.bin` has no code for 31 kHz YPbPr.
 
 ## Status
 
