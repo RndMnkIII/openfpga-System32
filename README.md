@@ -80,8 +80,14 @@ ajustes: *Initial Players* y *Cabinet Type*.
 1. En el menú del core (menú de la Pocket), activa **Operator buttons**.
 2. En el mando 1 pulsa **Test**: R1 (PSX) o R (N64 y Pocket). Se abre *TEST MODE*.
 3. Muévete con **Service** (L1 en PSX, L en N64 y Pocket) hasta **GAME ASSIGNMENTS** y entra con **Test**.
+
+   <img src="analogizer/images/ga-test-mode.jpg" alt="Menú TEST MODE de Golden Axe en un CRT" width="480">
+
 4. Pon **INITIAL PLAYERS** en **4**: llega con Service y cambia el valor con Test.
 5. Pon **CABINET TYPE** en **4P**, de la misma forma.
+
+   <img src="analogizer/images/ga-game-assignments.jpg" alt="GAME ASSIGNMENTS con Initial Players 4 y Cabinet Type 4P" width="480">
+
 6. Elige **EXIT** y pulsa Test; en *TEST MODE*, elige **EXIT** otra vez.
 7. Desactiva **Operator buttons** para jugar.
 
