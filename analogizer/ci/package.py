@@ -26,6 +26,8 @@ REV = bytes(int(f"{b:08b}"[::-1], 2) for b in range(256))
 
 def load(p):
     return json.loads(p.read_text())
+# This core's own version (CHANGELOG.md). The release tag is an-<VERSION>.
+VERSION = "0.6.0"
 
 
 def save(p, d):
@@ -64,7 +66,7 @@ def main(zpath, rbfs, out):
         c["core"]["framework"]["chip32_vm"] = "loader.bin"
         shutil.copy(HERE / "chip32/loader.bin", core / "loader.bin")
     m = c["core"]["metadata"]
-    m.update(platform_ids=["segas32", "analogizer"], shortname="System32_Analogizer", author="RndMnkIII",
+    m.update(version=VERSION, platform_ids=["segas32", "analogizer"], shortname="System32_Analogizer", author="RndMnkIII",
              description="Sega System 32 with Analogizer. Based on mmnbass.System32.",
              url="https://github.com/RndMnkIII/openfpga-System32", date_release=datetime.date.today().isoformat())
     c["core"]["framework"]["hardware"]["cartridge_adapter"] = 0

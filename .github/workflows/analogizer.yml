@@ -123,6 +123,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
         with: { name: System32_Analogizer-sd, path: dist }
       - name: Draft release (only with all bitstreams and the loader)
@@ -131,15 +132,11 @@ jobs:
           set -euo pipefail
           grep -qx "Missing: none" dist/PACKAGE.txt
           grep -qx "std N64 and Chip32 loader: yes" dist/PACKAGE.txt
-          cat > notes.md <<'N'
-          Sega System 32 for Analogue Pocket with Analogizer (`RndMnkIII.System32_Analogizer`), based on
-          [mmnbass.System32](https://github.com/mmnbass/openfpga-System32). Only part of it has been tested on hardware.
-
-          Extract the zip to the SD card root. In Golden Axe, SegaSonic and Spider-Man the N64 or PSX bitstream is chosen
-          automatically from `analogizer.bin`. Keep the core menu *SNAC override* on *analogizer.bin* unless you use a PSX multitap.
-
-          Features per game, video outputs and SNAC pads: `Cores/RndMnkIII.System32_Analogizer/Analogizer.md`. ROM files are not included.
-          N
+          v="${GITHUB_REF_NAME#an-}"
+          grep -qx "Package RndMnkIII.System32_Analogizer_${v}.zip" dist/PACKAGE.txt   # tag and VERSION must agree
+          awk -v h="## $v" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          test -s notes.md
+          printf '\nExtract the zip to the SD card root. ROM files are not included.\n' >> notes.md
           (cd dist && sha256sum *.zip) > SHA256SUMS.txt
           gh release create "$GITHUB_REF_NAME" dist/*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "System32 Analogizer ${GITHUB_REF_NAME#an-}" --notes-file notes.md

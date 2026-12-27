@@ -35,7 +35,7 @@ You choose the game at launch with its Game file, named by its full title and ve
 ## Analogizer: vídeo, SNAC y controles por juego
 
 Esta rama genera `RndMnkIII.System32_Analogizer`. **En hardware se han probado el multitap PSX y Golden Axe con mandos N64; el resto puede estar sin probar.** Detalles de instalación en
-[analogizer/Analogizer.md](analogizer/Analogizer.md).
+[analogizer/Analogizer.md](analogizer/Analogizer.md). Novedades por versión: [CHANGELOG.md](CHANGELOG.md).
 
 ### Qué admite cada juego
 
