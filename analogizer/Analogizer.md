@@ -67,6 +67,21 @@ The analog stick drives the analog controls (SegaSonic trackball, steering, gun 
 With analog codes (PSX 0x12/0x13/0x18, N64) the stick does not act as a D-pad: in games with no analog control use the
 D-pad. With digital PSX codes the DualShock left stick acts as a D-pad.
 
+### 3- and 6-button games (SNAC PSX / N64 only)
+
+| Game button | PSX | N64 |
+|---|---|---|
+| 1 (punch 1) | Square | A |
+| 2 (punch 2) | Cross | C-Down |
+| 3 (punch 3) | Circle | C-Right |
+| 4 (kick 1) | L1 | B |
+| 5 (kick 2) | Triangle | C-Left |
+| 6 (kick 3) | R1 | C-Up |
+| Service / Test (*Operator buttons* on) | L2 / R2 | L / R |
+
+Buttons 1-3: Dragon Ball Z, Super Visual Football / Soccer, J.League. Buttons 1-6: Burning Rival. Other games and the
+Pocket / Dock controls are unchanged.
+
 ## Licence note
 
 The PSX reader includes `dualshock_controller.v` (K. Degawa), whose header allows non-commercial use only. That condition is

@@ -53,6 +53,10 @@ module analogizer (
     input wire gun_game,
     input wire gun_cal_btn,
     input wire [4:0] gun_adj_btn,
+`ifdef AN_REMAP
+    input wire [1:0] btn_layout,
+    output wire p1_remap,
+`endif
     output wire gun_active,
     output wire gun_two,
     output wire [7:0] gun_aim_x,
@@ -198,6 +202,10 @@ module analogizer (
         .p3_joy(p3_joy),
         .p4_joy(p4_joy),
         .p5_key(p5_key),
+`ifdef AN_REMAP
+        .btn_layout(btn_layout),
+        .p1_remap(p1_remap),
+`endif
         .kbd_ena(kbd_ena),
         .kbd_code_new(kbd_code_new),
         .kbd_code(kbd_code),

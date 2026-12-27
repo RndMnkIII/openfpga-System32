@@ -62,6 +62,10 @@ module analogizer_top #(
     output reg  [31:0] p1_key, p2_key, p3_key, p4_key,
     output reg  [31:0] p1_joy, p2_joy, p3_joy, p4_joy,
     output reg  [15:0] p5_key,                // PC Engine multitap
+`ifdef AN_REMAP
+    input  wire [1:0]  btn_layout,            // (clk) 0 none, 1 three buttons, 2 six buttons
+    output reg         p1_remap,              // (clk_74a) p1_key is a remapped SNAC pad: SERVICE / TEST on bits 10 / 11
+`endif
 
     // keyboard and mouse (clk)
     output wire        kbd_ena,
@@ -322,7 +326,23 @@ module analogizer_top #(
         word = {st_s ? 4'h3 : 4'h2, base[27:16], pad};
     endfunction
 
+`ifdef AN_REMAP
+    wire       rm_psx, rm_n64;
+    wire [1:0] rm_layout;
+    analogizer_sync #(.WIDTH(4)) u_rm (.clk(clk_74a),
+        .i({snac_type[4:2] == 3'b100 || snac_type == CODE_PSXM || snac_type == CODE_PSXM_A, snac_type == 5'h15, btn_layout}),
+        .o({rm_psx, rm_n64, rm_layout}));
+    wire [15:0] s1, s2, s3, s4;
+    analogizer_remap u_rm1 (.psx(rm_psx), .n64(rm_n64), .layout(rm_layout), .i(pad_of(k1s, j1s)), .o(s1));
+    analogizer_remap u_rm2 (.psx(rm_psx), .n64(rm_n64), .layout(rm_layout), .i(pad_of(k2s, j2s)), .o(s2));
+    analogizer_remap u_rm3 (.psx(rm_psx), .n64(rm_n64), .layout(rm_layout), .i(pad_of(k3s, j3s)), .o(s3));
+    analogizer_remap u_rm4 (.psx(rm_psx), .n64(rm_n64), .layout(rm_layout), .i(pad_of(k4s, j4s)), .o(s4));
+    // controller 1 comes from SNAC in every assignment except 1 (-> P2) and 4 (-> P3, P4)
+    always @(posedge clk_74a)
+        p1_remap <= en_s && as_s != 4'd1 && as_s != 4'd4 && rm_layout != 2'd0 && (rm_psx || rm_n64);
+`else
     wire [15:0] s1 = pad_of(k1s, j1s), s2 = pad_of(k2s, j2s), s3 = pad_of(k3s, j3s), s4 = pad_of(k4s, j4s);
+`endif
     always @(posedge clk_74a) begin
         p1_key <= cont1_key; p2_key <= cont2_key; p3_key <= cont3_key; p4_key <= cont4_key;
         p1_joy <= cont1_joy; p2_joy <= cont2_joy; p3_joy <= cont3_joy; p4_joy <= cont4_joy;

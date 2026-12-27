@@ -89,6 +89,30 @@ analogizer u_analogizer (
 """
 
 
+# fx profile only: SNAC button layout for the 3- and 6-button games (rtl/analogizer_remap.sv, macro AN_REMAP)
+def patch_fx_top(text):
+    text = sub(text, r"(?m)^assign video_rgb = .*\n", r"\g<0>wire        an_p1_remap;\n", 1, "fx: remap flag")
+    text = sub(text, r"\.p5_key\(\),",
+               ".p5_key(),\n    // three buttons: DBZ and the soccer games; six: Burning Rival (Holosseum, profile 1 flipped, has two)\n"
+               "    .btn_layout(u1_profile == 2'd3 ? 2'd2 : (u1_profile == 2'd1 && !u1_flip) ? 2'd1 : 2'd0), .p1_remap(an_p1_remap),",
+               1, "fx: remap ports")
+    return sub(text, r"(fx_controls ctl \()", r"\1.snac_op(an_p1_remap), ", 1, "fx: controls instance")
+
+
+def patch_fx_controls(text):
+    text = sub(text, r"(?m)^(\s*input\s+wire\s+clk_74a,.*\n)",
+               r"\1    input  wire        snac_op,   // (clk_74a) controller 1 is a remapped SNAC pad: SERVICE / TEST = keys 10 / 11\n",
+               1, "fx_controls: port")
+    text = sub(text, r"(?m)^(\s*wire\s+\[6:1\] b1 = )",
+               "    reg op_m = 1'b0, op_s = 1'b0;\nalways @(posedge clk) begin op_m <= snac_op; op_s <= op_m; end\n"
+               "    wire op_key = op_en & ~op_s;   // L / R are taken from the game only when they are the operator keys\n"
+               r"\1", 1, "fx_controls: synchroniser")
+    text = sub(text, r"q1\[9\] & ~op_en, q1\[8\] & ~op_en", "q1[9] & ~op_key, q1[8] & ~op_key", 1, "fx_controls: buttons 5 / 6")
+    return sub(text, r"op_test \| \(op_en & q1\[9\]\), op_svc \| \(op_en & q1\[8\]\)",
+               "op_test | (op_en & (op_s ? q1[11] : q1[9])), op_svc | (op_en & (op_s ? q1[10] : q1[8]))", 1,
+               "fx_controls: SERVICE / TEST")
+
+
 def patch(src):
     head = re.search(r"(?m)^module\s+core_top\b", src)
     need(head, "module core_top not found")
@@ -114,10 +138,20 @@ def main():
     line = re.findall(r'\[file join \$::quartus\(qip_path\) ([^\]\s]*d2_core_top_\w+\.sv)\]', qip)
     need(len(line) == 1, f"core_top entry in d2_core.qip: {len(line)} matches")
     top = (proj / line[0]).resolve()
-    (proj / "analogizer_core_top.sv").write_text(patch(top.read_text()))
-    (proj / "d2_core.qip").write_text(qip.replace(line[0], '"analogizer_core_top.sv"'))
+    text = patch(top.read_text())
+    qip = qip.replace(line[0], '"analogizer_core_top.sv"')
+    macros = ""
+    if top.name == "d2_core_top_fx.sv":
+        ctl = re.findall(r'\[file join \$::quartus\(qip_path\) ([^\]\s]*fx_controls\.sv)\]', qip)
+        need(len(ctl) == 1, f"fx_controls entry in d2_core.qip: {len(ctl)} matches")
+        text = patch_fx_top(text)
+        (proj / "analogizer_fx_controls.sv").write_text(patch_fx_controls((proj / ctl[0]).resolve().read_text()))
+        qip = qip.replace(ctl[0], '"analogizer_fx_controls.sv"')
+        macros = 'set_global_assignment -name VERILOG_MACRO "AN_REMAP=1"\n'
+    (proj / "analogizer_core_top.sv").write_text(text)
+    (proj / "d2_core.qip").write_text(qip)
     with open(proj / "ga2_d2.qsf", "a") as f:
-        f.write(f"\n# Analogizer\nset_global_assignment -name QIP_FILE {os.path.relpath(HERE / 'analogizer.qip', proj)}\n" + settings())
+        f.write(f"\n# Analogizer\nset_global_assignment -name QIP_FILE {os.path.relpath(HERE / 'analogizer.qip', proj)}\n" + macros + settings())
     print(f"apply.py: {top.name} -> analogizer_core_top.sv")
 
 

@@ -85,17 +85,19 @@ En todos: moneda = **Select** (PSX) o **Z** (N64); empezar = **Start**.
 | Alien3 | gatillo / segundo botón | ○ o Start / ✕ | A o Start / B |
 | Jurassic Park | gatillo | ○ (Start no dispara) | A |
 | Holosseum | botones 1-2 | ○ ✕ | A B |
-| DBZ, Super Visual, J.League | botones 1-3 | ○ ✕ △ | A B C-Izq |
+| DBZ, Super Visual, J.League | botones 1-3 | □ ✕ ○ | A / C-Abajo / C-Der |
 | Dark Edge | botones 1-5 | ○ ✕ △ □ L1 | A B C-Izq C-Arriba L |
-| Burning Rival | botones 1-6 | ○ ✕ △ □ L1 R1 | A B C-Izq C-Arriba L R |
+| Burning Rival | puñetazos 1-3 / patadas 1-3 | □ ✕ ○ / L1 △ R1 | A, C-Abajo, C-Der / B, C-Izq, C-Arriba |
 | Rad Mobile | gas / freno / luces / limpiaparabrisas | ○ / ✕ / △ / □ | A / B / C-Izq / C-Arriba |
 | Rad Rally, Slip Stream | gas / freno / marcha (alterna) | ○ / ✕ / △ | A / B / C-Izq |
 | OutRunners | gas / freno | ○ / **cruceta abajo** | A / **cruceta abajo** |
 | OutRunners | marcha + / marcha − / música / << / >> | ✕ / △ / □ / L1 / R1 | B / C-Izq / C-Arriba / L / R |
 
 Con **Operator buttons** activado en el menú, L1/R1 (PSX) o L/R (N64) del mando 1 son Service/Test en todos menos OutRunners
-(que usa las entradas *Operator: SERVICE / TEST* del menú). En Dark Edge y Burning Rival el jugador 1 pierde entonces los
-botones 5 y 6.
+(que usa las entradas *Operator: SERVICE / TEST* del menú). En Dark Edge el jugador 1 pierde entonces los botones 5 y 6.
+
+En Burning Rival, Dragon Ball Z, Super Visual y J.League, con mandos SNAC PSX o N64, **Service/Test son L2/R2 (PSX) o
+L/R (N64)** y no quitan ningún botón de juego. Los botones de la Pocket y del Dock no cambian.
 
 ### Ejes analógicos
 
