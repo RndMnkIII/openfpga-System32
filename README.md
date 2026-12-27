@@ -1,6 +1,17 @@
-# Sega System 32 for Analogue Pocket
+# Sega System 32 for Analogue Pocket — with Analogizer support
 
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-support%20this%20project-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/mmnbass)
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="analogizer/images/n64-multiplayer.jpg" alt="Arabian Fight en un CRT con mandos N64 por SNAC"><br><sub>Arabian Fight en un CRT con mandos N64 por SNAC</sub></td>
+<td width="50%" align="center"><img src="analogizer/images/psx-multitap.jpg" alt="Golden Axe en un CRT con multitap PSX"><br><sub>Golden Axe en un CRT con multitap PSX</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="analogizer/images/rad-mobile-pvm.jpg" alt="Rad Mobile en un monitor Sony Trinitron"><br><sub>Rad Mobile en un monitor Sony Trinitron</sub></td>
+<td width="50%" align="center"><img src="analogizer/images/segasonic-pvm.jpg" alt="SegaSonic the Hedgehog en un monitor Sony Trinitron"><br><sub>SegaSonic the Hedgehog en un monitor Sony Trinitron</sub></td>
+</tr>
+</table>
 
 An openFPGA core for the Analogue Pocket that runs the following Sega System 32 and Sega Multi 32 arcade games:
 
@@ -34,7 +45,7 @@ You choose the game at launch with its Game file, named by its full title and ve
 
 ## Analogizer: vídeo, SNAC y controles por juego
 
-Esta rama genera `RndMnkIII.System32_Analogizer`. **En hardware se han probado el multitap PSX y Golden Axe con mandos N64; el resto puede estar sin probar.** Detalles de instalación en
+Este fork genera `RndMnkIII.System32_Analogizer`. **En hardware se han probado el multitap PSX y Golden Axe con mandos N64; el resto puede estar sin probar.** Detalles de instalación en
 [analogizer/Analogizer.md](analogizer/Analogizer.md). Novedades por versión: [CHANGELOG.md](CHANGELOG.md).
 
 ### Qué admite cada juego
