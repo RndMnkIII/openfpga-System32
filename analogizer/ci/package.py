@@ -13,6 +13,9 @@ import sys
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # also under python3 -I
+import notices  # noqa: E402
+
 HERE = Path(__file__).resolve().parent.parent
 UPSTREAM_SHA256 = "9695cac990d038940f12a9beb884fe8f47a4e78b35832cbce1b837a6b06ee247"
 UP, CORE = "mmnbass.System32", "RndMnkIII.System32_Analogizer"
@@ -85,6 +88,7 @@ def main(zpath, rbfs, out):
     shutil.copy(HERE / "author_icon.bin", core / "icon.bin")
     (core / "updaters.json").unlink(missing_ok=True)
     shutil.copy(HERE.parent / "analogizer/Analogizer.md", core / "Analogizer.md")
+    notices.rewrite(core, stage / "Assets/segas32" / CORE, CORE, UP, m["version"], f"an-{m['version']}")
     name = f"{CORE}_{m['version']}.zip"
     with zipfile.ZipFile(Path(out) / name, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(stage.rglob("*")):

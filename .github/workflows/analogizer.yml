@@ -5,6 +5,7 @@ name: analogizer
 on:
   push:
     branches: [analogizer]
+    tags: ["an-*"]
     paths-ignore: ["**.md"]
   workflow_dispatch:
 
@@ -108,3 +109,31 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # A tag an-<version> prepares a DRAFT release: nothing is public until it is published by hand.
+  release:
+    needs: [build, package]
+    if: startsWith(github.ref, 'refs/tags/an-')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
+        with: { name: System32_Analogizer-sd, path: dist }
+      - name: Draft release (only with all bitstreams and the N64 overlay)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          grep -qx "Missing: none" dist/PACKAGE.txt
+          ls dist/*_std-N64-overlay.zip
+          cat > notes.md <<'N'
+          Sega System 32 for Analogue Pocket with Analogizer (`RndMnkIII.System32_Analogizer`), based on
+          [mmnbass.System32](https://github.com/mmnbass/openfpga-System32). **Not yet tested on hardware.**
+
+          - `..._0.5.0.zip`: extract to the SD card root.
+          - `..._std-N64-overlay.zip`: optional, extract over it to use N64 pads instead of PSX in Golden Axe, SegaSonic and Spider-Man.
+
+          Features per game, video outputs and SNAC pads: `Cores/RndMnkIII.System32_Analogizer/Analogizer.md`. ROM files are not included.
+          N
+          (cd dist && sha256sum *.zip) > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" dist/*.zip SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "System32 Analogizer ${GITHUB_REF_NAME#an-}" --notes-file notes.md
