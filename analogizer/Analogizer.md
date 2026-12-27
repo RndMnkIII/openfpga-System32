@@ -64,6 +64,8 @@ N64 ports: 1 and 2 on pin30 / pin31, 3 and 4 on bank0[4] / bank0[7], through the
 | Start | Start |
 
 The analog stick drives the analog controls (SegaSonic trackball, steering, gun sights). SNAC pads have no analog pedals.
+With analog codes (PSX 0x12/0x13/0x18, N64) the stick does not act as a D-pad: in games with no analog control use the
+D-pad. With digital PSX codes the DualShock left stick acts as a D-pad.
 
 ## Licence note
 

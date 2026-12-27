@@ -32,6 +32,108 @@ You choose the game at launch with its Game file, named by its full title and ve
 
 **Current release: v0.5.0.**
 
+## Analogizer: vídeo, SNAC y controles por juego
+
+Esta rama genera `RndMnkIII.System32_Analogizer`. **Todavía no se ha probado en hardware.** Detalles de instalación en
+[analogizer/Analogizer.md](analogizer/Analogizer.md).
+
+### Qué admite cada juego
+
+Todos admiten RGBS, RGsB y YPbPr a 15 kHz. No hay 480i. "31 kHz" es el doblador de líneas: SVGA con scanlines 0/25/50/75 %
+y YPbPr 480p. Una salida que el bitstream no incluye cae a RGBS. "PSX 4" significa 1-2 mandos directos o 4 con multitap.
+
+| Juego | Bitstream | Jugadores | Y/C NTSC/PAL | 31 kHz | SNAC PSX | SNAC N64 |
+|---|---|---|---|---|---|---|
+| Golden Axe: The Revenge of Death Adder | std | 4 | no | no | 4 | 4 (solo con el zip N64, sin PSX) |
+| SegaSonic the Hedgehog | std | 3 | no | no | 4 | 4 (solo con el zip N64, sin PSX) |
+| Spider-Man: The Videogame | std | 4 | no | no | 4 | 4 (solo con el zip N64, sin PSX) |
+| Arabian Fight | std2 | 4 | no | sí | 4 | 4 |
+| Alien3: The Gun | a3 | 2 | sí | sí | 4 | 4 |
+| Burning Rival | fx | 2 | sí | sí | 4 | 4 |
+| Dark Edge | fx | 2 | sí | sí | 4 | 4 |
+| Dragon Ball Z V.R. V.S. | fx | 2 | sí | sí | 4 | 4 |
+| Holosseum | fx | 2 | sí | sí | 4 | 4 |
+| Super Visual Football / Soccer | fx | 2 | sí | sí | 4 | 4 |
+| The J.League 1994 | fx | 2 | sí | sí | 4 | 4 |
+| Jurassic Park | ana | 2 | sí | sí | 4 | 4 |
+| Rad Mobile | ana | 1 | sí | sí | 4 | 4 |
+| Rad Rally | ana | 1 | sí | sí | 4 | 4 |
+| Slip Stream | ana | 1 | sí | sí | 4 | 4 |
+| OutRunners | m32 | 2 | sí | sí | 4 | 4 |
+
+### Cómo actúan la cruceta y el stick
+
+| Código SNAC | Cruceta | Stick izquierdo |
+|---|---|---|
+| PSX digital (0x10, 0x11, 0x17) | dirección | hace de cruceta (DualShock en modo analógico) |
+| PSX analógico (0x12, 0x13, 0x18) | dirección | eje analógico; en juegos sin control analógico **no hace nada** |
+| N64 (0x15) | dirección | eje analógico; en juegos sin control analógico **no hace nada** |
+
+El core solo lee el stick izquierdo; el derecho no se usa. El DualShock tiene que estar en modo analógico (botón ANALOG)
+para que el stick responda. Ningún mando SNAC mueve los pedales analógicos ni actúa como pistola de luz.
+
+### Mapeo de botones
+
+En todos: moneda = **Select** (PSX) o **Z** (N64); empezar = **Start**.
+
+| Juego | Función | PSX | N64 |
+|---|---|---|---|
+| Golden Axe | atacar / saltar / magia | ○ / ✕ / △ o □ | A / B / C-Izq o C-Arriba |
+| Spider-Man | atacar / saltar | ○ / ✕ | A / B |
+| SegaSonic | botón único | ○ | A |
+| Arabian Fight | botón A / botón B | ○ / ✕ (△ y □ activan la tercera línea) | A / B |
+| Alien3 | gatillo / segundo botón | ○ o Start / ✕ | A o Start / B |
+| Jurassic Park | gatillo | ○ (Start no dispara) | A |
+| Holosseum | botones 1-2 | ○ ✕ | A B |
+| DBZ, Super Visual, J.League | botones 1-3 | ○ ✕ △ | A B C-Izq |
+| Dark Edge | botones 1-5 | ○ ✕ △ □ L1 | A B C-Izq C-Arriba L |
+| Burning Rival | botones 1-6 | ○ ✕ △ □ L1 R1 | A B C-Izq C-Arriba L R |
+| Rad Mobile | gas / freno / luces / limpiaparabrisas | ○ / ✕ / △ / □ | A / B / C-Izq / C-Arriba |
+| Rad Rally, Slip Stream | gas / freno / marcha (alterna) | ○ / ✕ / △ | A / B / C-Izq |
+| OutRunners | gas / freno | ○ / **cruceta abajo** | A / **cruceta abajo** |
+| OutRunners | marcha + / marcha − / música / << / >> | ✕ / △ / □ / L1 / R1 | B / C-Izq / C-Arriba / L / R |
+
+Con **Operator buttons** activado en el menú, L1/R1 (PSX) o L/R (N64) del mando 1 son Service/Test en todos menos OutRunners
+(que usa las entradas *Operator: SERVICE / TEST* del menú). En Dark Edge y Burning Rival el jugador 1 pierde entonces los
+botones 5 y 6.
+
+### Ejes analógicos
+
+Necesitan un código PSX analógico (0x12, 0x13, 0x18) o N64. La cruceta funciona siempre como alternativa.
+
+| Juego | Stick izquierdo X | Stick izquierdo Y | Cruceta |
+|---|---|---|---|
+| Alien3, Jurassic Park | mira horizontal (absoluta) | mira vertical (absoluta) | mueve la mira a velocidad fija |
+| Rad Mobile, Rad Rally, Slip Stream, OutRunners | volante | sin uso | izquierda/derecha: el volante gira progresivamente y vuelve solo |
+| SegaSonic | trackball horizontal (velocidad proporcional) | trackball vertical | trackball a velocidad máxima |
+
+- Miras: la posición del stick es la posición de la mira; al soltarlo vuelve al centro. Zona muerta aproximada ±23 de 127.
+- Volante y trackball: zona muerta de 16 sobre 127. El recorrido del stick N64 se amplía ×1,625.
+- Gas y freno son todo o nada. Deja **Pedals** en *Buttons*: la opción analógica lee los gatillos de un mando del Dock.
+
+### SNAC multitap PSX (4 jugadores)
+
+Módulo [snac_psx_multitap.sv](analogizer/rtl/snac_psx_multitap.sv), para un multitap SCPH-1070 en el puerto 1, con el
+"método 1" de psx-spx:
+
+1. Transferencia corta `01 42 01 00 00`: el `01h` del tercer byte pide que la **siguiente** respuesta sea larga.
+2. Transferencia larga de 35 bytes: `FF 80 5A` y cuatro bloques de 8 bytes (ID, `5A`, 2 de botones, 4 de ejes). El módulo
+   envía `42h` al empezar cada bloque.
+3. Alterna 1 y 2, con 4 ms entre transferencias, a 250 kHz.
+
+Acepta ID `41h` (digital), `73h` (analógico) y `53h` (stick de vuelo); un hueco vacío queda a cero. No envía comandos de
+configuración (no fuerza el modo analógico ni vibra), y necesita un mando en la ranura A. Verificado solo en simulación.
+Para cuatro jugadores, la asignación de `analogizer.bin` debe ser *SNAC 1-4 -> P1-P4*.
+
+### Por qué hay opciones de menú que sobreescriben `analogizer.bin`
+
+- **SNAC override** (*analogizer.bin* / *PSX multitap* / *PSX multitap analog*): los códigos `0x17` y `0x18` son propios de
+  este framework y el Configurator oficial no los genera. La opción solo cambia el tipo de mando; la asignación sigue
+  saliendo de `analogizer.bin`. Es necesaria para usar el multitap mientras la herramienta no escriba esos códigos; si los
+  añade, se puede quitar. Para 1-2 mandos PSX o para N64 déjala en *analogizer.bin*. En el bitstream N64 de `std` se ignora
+  (elegir multitap deja sin mando).
+- **Analog YPbPr** (240p / 480p): no afecta al SNAC. Existe porque `analogizer.bin` no tiene un código para YPbPr a 31 kHz.
+
 ## Status
 
 - **Golden Axe, Spider-Man and SegaSonic (all eight sets):** build through the ROM plugin and play on hardware (Analogue Pocket
