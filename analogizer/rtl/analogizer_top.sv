@@ -291,8 +291,8 @@ module analogizer_top #(
     wire [31:0] j1s, j2s, j3s, j4s;
     wire [3:0]  as_s;
     wire        en_s, st_s, n64_s;
-    analogizer_sync #(.WIDTH(80), .STAGES(2)) u_k (.clk(clk_74a), .i({k1, k2, k3, k4, k5}), .o({k1s, k2s, k3s, k4s, k5s}));
-    analogizer_sync #(.WIDTH(128), .STAGES(2)) u_j (.clk(clk_74a), .i({j1, j2, j3, j4}), .o({j1s, j2s, j3s, j4s}));
+    analogizer_sync #(.WIDTH(80)) u_k (.clk(clk_74a), .i({k1, k2, k3, k4, k5}), .o({k1s, k2s, k3s, k4s, k5s}));
+    analogizer_sync #(.WIDTH(128)) u_j (.clk(clk_74a), .i({j1, j2, j3, j4}), .o({j1s, j2s, j3s, j4s}));
     analogizer_sync #(.WIDTH(7)) u_c (.clk(clk_74a), .i({assignment, cfg_ena && snac_type != 5'd0 && snac_type != 5'h0F,
                                                    has_sticks, is_n64}), .o({as_s, en_s, st_s, n64_s}));
 

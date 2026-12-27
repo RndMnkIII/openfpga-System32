@@ -34,7 +34,7 @@ You choose the game at launch with its Game file, named by its full title and ve
 
 ## Analogizer: vídeo, SNAC y controles por juego
 
-Esta rama genera `RndMnkIII.System32_Analogizer`. **Todavía no se ha probado en hardware.** Detalles de instalación en
+Esta rama genera `RndMnkIII.System32_Analogizer`. **En hardware se ha probado el multitap PSX; el resto puede estar sin probar.** Detalles de instalación en
 [analogizer/Analogizer.md](analogizer/Analogizer.md).
 
 ### Qué admite cada juego
@@ -117,12 +117,11 @@ Módulo [snac_psx_multitap.sv](analogizer/rtl/snac_psx_multitap.sv), para un mul
 "método 1" de psx-spx:
 
 1. Transferencia corta `01 42 01 00 00`: el `01h` del tercer byte pide que la **siguiente** respuesta sea larga.
-2. Transferencia larga de 35 bytes: `FF 80 5A` y cuatro bloques de 8 bytes (ID, `5A`, 2 de botones, 4 de ejes). El módulo
-   envía `42h` al empezar cada bloque.
+2. Transferencia larga de 35 bytes: `FF 80 5A` y cuatro bloques de 8 bytes (ID, `5A`, 2 de botones, 4 de ejes).
 3. Alterna 1 y 2, con 4 ms entre transferencias, a 250 kHz.
 
 Acepta ID `41h` (digital), `73h` (analógico) y `53h` (stick de vuelo); un hueco vacío queda a cero. No envía comandos de
-configuración (no fuerza el modo analógico ni vibra), y necesita un mando en la ranura A. Verificado solo en simulación.
+configuración (no fuerza el modo analógico ni vibra), y necesita un mando en la ranura A. Probado en hardware con cuatro mandos.
 Para cuatro jugadores, la asignación de `analogizer.bin` debe ser *SNAC 1-4 -> P1-P4*.
 
 ### Por qué hay opciones de menú que sobreescriben `analogizer.bin`

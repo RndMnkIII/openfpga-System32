@@ -3,7 +3,7 @@
 Core based on [mmnbass.System32](https://github.com/mmnbass/openfpga-System32) v0.5.0. Game files, ROM images and controls are
 the same; saves go to `Saves/segas32/RndMnkIII.System32_Analogizer/`.
 
-**Status: not yet tested on hardware.**
+**Status:** the PSX multitap has been tested on hardware; other features may be untested.
 
 ## What each bitstream carries
 

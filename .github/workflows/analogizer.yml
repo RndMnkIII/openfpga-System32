@@ -24,31 +24,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # TEMPORARY exploration: seeds per profile after the multitap 42h fix
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl seed2", tag: std-s2 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl seed1", tag: std-s1 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl seed3", tag: std-s3 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl seed4", tag: std-s4 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl seed5", tag: std-s5 }
-          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl seed6", tag: std-s6 }
-          - { profile: fx, seed: 2, dir: build/XFIT, opts: "seed2", tag: fx-s2 }
-          - { profile: fx, seed: 2, dir: build/XFIT, opts: "seed1", tag: fx-s1 }
-          - { profile: fx, seed: 2, dir: build/XFIT, opts: "seed3", tag: fx-s3 }
-          - { profile: fx, seed: 2, dir: build/XFIT, opts: "seed4", tag: fx-s4 }
-          - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed2", tag: ana-s2 }
-          - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed1", tag: ana-s1 }
-          - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed3", tag: ana-s3 }
-          - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed4", tag: ana-s4 }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed3", tag: std2-s3 }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed1", tag: std2-s1 }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed2", tag: std2-s2 }
-          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed4", tag: std2-s4 }
-          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack seed1", tag: m32-s1 }
-          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack seed2", tag: m32-s2 }
-          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack seed3", tag: m32-s3 }
-          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack seed4", tag: m32-s4 }
-          - { profile: a3, seed: 1, dir: build/D2REL, opts: "", tag: a3 }
+          # seed = released seed; build options (and placement seed overrides) in opts. See analogizer/Analogizer.md
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl", tag: std }
           - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nopsx nodbl", tag: std-n64 }
+          - { profile: a3, seed: 1, dir: build/D2REL, opts: "", tag: a3 }
+          - { profile: fx, seed: 2, dir: build/XFIT, opts: "", tag: fx }
+          - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed2", tag: ana }
+          - { profile: std2, seed: 1, dir: build/XFIT, opts: "area pack noyc seed3", tag: std2 }
+          - { profile: m32, seed: 1, dir: build/XFIT, opts: "area pack", tag: m32 }
     env:
       QUARTUS_IMAGE: ghcr.io/nikleberg/quartus@sha256:75f1830713e99d911c977252cf1925a120de0076cbd88a24c1c43a3c2990c9b5
       QUARTUS_VERSION: "25.1std.0 Build 1129 10/21/2025 SC Lite Edition"
