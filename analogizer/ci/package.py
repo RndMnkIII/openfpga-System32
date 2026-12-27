@@ -3,8 +3,8 @@
 """Build the RndMnkIII.System32_Analogizer SD zip.
   package.py <upstream release zip> <dir with <profile>.rbf> <out dir>
 Takes Game files, configuration files and JSONs from the upstream release; replaces the bitstreams. A profile without an .rbf
-is left out together with the Game files that select it. std-n64.rbf, if present, becomes a second, overlay zip that only
-replaces std's bitstream."""
+is left out together with the Game files that select it. std-n64.rbf, if present, is added as a seventh bitstream together
+with the Chip32 loader (chip32/loader.asm), which boots it instead of std when analogizer.bin selects N64 pads."""
 import datetime
 import hashlib
 import json
@@ -56,6 +56,13 @@ def main(zpath, rbfs, out):
             keep.add(e["id"])
             entries.append(e)
     c["core"]["cores"] = entries
+    n64 = Path(rbfs) / "std-n64.rbf"
+    loader = n64.is_file() and "std" in built
+    if loader:
+        (core / "std_n64.rbf_r").write_bytes(n64.read_bytes().translate(REV))
+        entries.append({"name": "std_n64", "id": 6, "filename": "std_n64.rbf_r"})
+        c["core"]["framework"]["chip32_vm"] = "loader.bin"
+        shutil.copy(HERE / "chip32/loader.bin", core / "loader.bin")
     m = c["core"]["metadata"]
     m.update(platform_ids=["segas32", "analogizer"], shortname="System32_Analogizer", author="RndMnkIII",
              description="Sega System 32 with Analogizer. Based on mmnbass.System32.",
@@ -96,12 +103,7 @@ def main(zpath, rbfs, out):
                 z.write(p, p.relative_to(stage))
     note = f"Package {name}\nBitstreams: {', '.join(built)}\nMissing: {', '.join(set(NAMES) - set(built)) or 'none'}\n"
     note += "".join(f"  left out: {g}\n" for g in dropped)
-    n64 = Path(rbfs) / "std-n64.rbf"
-    if n64.is_file() and "std" in built:
-        over = f"{CORE}_{m['version']}_std-N64-overlay.zip"
-        with zipfile.ZipFile(Path(out) / over, "w", zipfile.ZIP_DEFLATED) as z:
-            z.writestr(f"Cores/{CORE}/{NAMES['std']}", n64.read_bytes().translate(REV))
-        note += f"Overlay {over}: std with N64 pads instead of PSX (extract over the package)\n"
+    note += f"std N64 and Chip32 loader: {'yes' if loader else 'MISSING'}\n"
     (Path(out) / "PACKAGE.txt").write_text(note)
     print(note)
 

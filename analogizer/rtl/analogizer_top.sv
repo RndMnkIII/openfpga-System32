@@ -159,7 +159,12 @@ module analogizer_top #(
     wire [1:0] fmt_s, rot_s;
     wire [4:0] snac_s;
     analogizer_sync #(.WIDTH(9)) u_ms (.clk(clk), .i({m_fmt, m_rot, m_snac}), .o({fmt_s, rot_s, snac_s}));
+`ifdef AN_NO_PSX
+    // the override only offers PSX multitap codes: with no PSX in this bitstream it must not take the N64 pads away
+    wire [4:0] snac_type = cfg_snac;
+`else
     wire [4:0] snac_type = snac_s != 5'd0 ? snac_s : cfg_snac;
+`endif
     wire [3:0] assignment = cfg_assign;
 
     // ================================================================ reset

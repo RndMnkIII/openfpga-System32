@@ -20,6 +20,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    continue-on-error: ${{ matrix.spare == true }}   # spare placement seeds may miss timing
     strategy:
       fail-fast: false
       matrix:
@@ -27,6 +28,8 @@ jobs:
           # seed = released seed; build options (and placement seed overrides) in opts. See analogizer/Analogizer.md
           - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc non64 nodbl", tag: std }
           - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nopsx nodbl", tag: std-n64 }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nopsx nodbl seed3", tag: std-n64-s3, spare: true }
+          - { profile: std, seed: 2, dir: build/D2REL, opts: "area pack noyc nopsx nodbl seed4", tag: std-n64-s4, spare: true }
           - { profile: a3, seed: 1, dir: build/D2REL, opts: "", tag: a3 }
           - { profile: fx, seed: 2, dir: build/XFIT, opts: "", tag: fx }
           - { profile: ana, seed: 1, dir: build/XFIT, opts: "seed2", tag: ana }
@@ -98,6 +101,9 @@ jobs:
             if [ -n "$s" ] && [ "$(jq -r .timing_ok "$s")" = true ]; then cp "$(find "$d" -name "$t.rbf")" rbf/
             else echo "::warning::$t did not build or misses timing, not packaged"; fi
           done
+          for a in rbf/std-n64-s*.rbf; do
+            if [ -f "$a" ] && [ ! -f rbf/std-n64.rbf ]; then cp "$a" rbf/std-n64.rbf; fi
+          done
           curl -fsSL --retry 3 -o upstream.zip https://github.com/mmnbass/openfpga-System32/releases/download/v0.5.0/mmnbass.System32_0.5.0.zip
           python3 -I analogizer/ci/package.py upstream.zip rbf dist | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
@@ -119,18 +125,18 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093   # v4
         with: { name: System32_Analogizer-sd, path: dist }
-      - name: Draft release (only with all bitstreams and the N64 overlay)
+      - name: Draft release (only with all bitstreams and the loader)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           set -euo pipefail
           grep -qx "Missing: none" dist/PACKAGE.txt
-          ls dist/*_std-N64-overlay.zip
+          grep -qx "std N64 and Chip32 loader: yes" dist/PACKAGE.txt
           cat > notes.md <<'N'
           Sega System 32 for Analogue Pocket with Analogizer (`RndMnkIII.System32_Analogizer`), based on
-          [mmnbass.System32](https://github.com/mmnbass/openfpga-System32). **Not yet tested on hardware.**
+          [mmnbass.System32](https://github.com/mmnbass/openfpga-System32). Only part of it has been tested on hardware.
 
-          - `..._0.5.0.zip`: extract to the SD card root.
-          - `..._std-N64-overlay.zip`: optional, extract over it to use N64 pads instead of PSX in Golden Axe, SegaSonic and Spider-Man.
+          Extract the zip to the SD card root. In Golden Axe, SegaSonic and Spider-Man the N64 or PSX bitstream is chosen
+          automatically from `analogizer.bin`. Keep the core menu *SNAC override* on *analogizer.bin* unless you use a PSX multitap.
 
           Features per game, video outputs and SNAC pads: `Cores/RndMnkIII.System32_Analogizer/Analogizer.md`. ROM files are not included.
           N

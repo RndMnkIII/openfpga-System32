@@ -34,7 +34,7 @@ You choose the game at launch with its Game file, named by its full title and ve
 
 ## Analogizer: vídeo, SNAC y controles por juego
 
-Esta rama genera `RndMnkIII.System32_Analogizer`. **En hardware se ha probado el multitap PSX; el resto puede estar sin probar.** Detalles de instalación en
+Esta rama genera `RndMnkIII.System32_Analogizer`. **En hardware se han probado el multitap PSX y Golden Axe con mandos N64; el resto puede estar sin probar.** Detalles de instalación en
 [analogizer/Analogizer.md](analogizer/Analogizer.md).
 
 ### Qué admite cada juego
@@ -44,9 +44,9 @@ y YPbPr 480p. Una salida que el bitstream no incluye cae a RGBS. "PSX 4" signifi
 
 | Juego | Bitstream | Jugadores | Y/C NTSC/PAL | 31 kHz | SNAC PSX | SNAC N64 |
 |---|---|---|---|---|---|---|
-| Golden Axe: The Revenge of Death Adder | std | 4 | no | no | 4 | 4 (solo con el zip N64, sin PSX) |
-| SegaSonic the Hedgehog | std | 3 | no | no | 4 | 4 (solo con el zip N64, sin PSX) |
-| Spider-Man: The Videogame | std | 4 | no | no | 4 | 4 (solo con el zip N64, sin PSX) |
+| Golden Axe: The Revenge of Death Adder | std | 4 | no | no | 4 | 4 (automático según `analogizer.bin`) |
+| SegaSonic the Hedgehog | std | 3 | no | no | 4 | 4 (automático según `analogizer.bin`) |
+| Spider-Man: The Videogame | std | 4 | no | no | 4 | 4 (automático según `analogizer.bin`) |
 | Arabian Fight | std2 | 4 | no | sí | 4 | 4 |
 | Alien3: The Gun | a3 | 2 | sí | sí | 4 | 4 |
 | Burning Rival | fx | 2 | sí | sí | 4 | 4 |

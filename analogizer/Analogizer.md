@@ -3,7 +3,7 @@
 Core based on [mmnbass.System32](https://github.com/mmnbass/openfpga-System32) v0.5.0. Game files, ROM images and controls are
 the same; saves go to `Saves/segas32/RndMnkIII.System32_Analogizer/`.
 
-**Status:** the PSX multitap has been tested on hardware; other features may be untested.
+**Status:** tested on hardware: the PSX multitap, and Golden Axe with N64 pads through the loader. Other features may be untested.
 
 ## What each bitstream carries
 
@@ -12,7 +12,7 @@ The FPGA is almost full, so not every game gets every feature.
 | Bitstream | Games | Y/C | SVGA / 480p | PSX | N64 |
 |---|---|---|---|---|---|
 | std | Golden Axe RoDA, SegaSonic, Spider-Man | no | no | 4 | no |
-| std (N64 overlay zip) | the same | no | no | no | 4 |
+| std_n64 (chosen by the loader) | the same | no | no | no | 4 |
 | std2 | Arabian Fight | no | yes | 4 | 4 |
 | a3 | Alien3 | yes | yes | 4 | 4 |
 | fx | Burning Rival, Dark Edge, DBZ, Holosseum, Super Visual, J.League | yes | yes | 4 | 4 |
@@ -23,6 +23,9 @@ RGBS, RGsB and 15 kHz YPbPr are in all of them. An output that a bitstream does 
 
 Some bitstreams are fitted with area optimisation (std, std2, m32) and their SDRAM clock output misses its I/O constraint
 by up to 0.3 ns (released core: 0.002 ns). Internal timing is met. Watch for graphics or sound glitches on hardware.
+
+A Chip32 loader (`chip32/loader.asm`) picks the bitstream: the one the game asks for, except that std becomes std_n64 when
+`analogizer.bin` selects N64 pads. Change the pad type and restart the core; there is nothing to copy by hand.
 
 ## Configuration
 
@@ -50,6 +53,9 @@ Create `Assets/analogizer/common/analogizer.bin` with
 | PSX / PSX analog (codes 0x10-0x13) | 1-2 |
 | PSX multitap (core menu *SNAC override*) | 1-4 |
 | N64 (code 0x15) | 1-4 |
+
+The core menu *SNAC override* is for PSX multitaps and is saved between sessions: put it back on *analogizer.bin*
+afterwards. std_n64 ignores it; the other bitstreams do not.
 
 N64 ports: 1 and 2 on pin30 / pin31, 3 and 4 on bank0[4] / bank0[7], through the N64 SNAC adapter and cable harness.
 **Do not connect N64 pads to cores that do not support them.**
